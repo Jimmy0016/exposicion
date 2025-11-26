@@ -1,0 +1,41 @@
+name: Despliegue a Producción
+
+# ¿Cuándo se activa el robot?
+on:
+  push:
+    branches: ["main"] # Cuando alguien sube código a la rama main
+
+# Permisos para que el robot pueda modificar el sitio web
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Tareas a realizar
+jobs:
+  # Tarea 1: Build (Preparar)
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código (Checkout)
+        uses: actions/checkout@v4
+      
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+      
+      - name: Subir artefacto (Upload)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.' # Sube todo lo que está en la carpeta raíz
+
+  # Tarea 2: Deploy (Publicar)
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build # Espera a que termine el Build
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
